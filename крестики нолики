@@ -1,0 +1,298 @@
+#include <random>
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+void Print(char** mass) {
+	for (int i = 0; i < 3; i++) {
+		if (i < 2) {
+			cout << "\t" << mass[i][0] << "\t | \t" << mass[i][1] << "\t | \t" << mass[i][2] << endl;
+			cout << "-------------------------------------------------\n";
+		}
+		else
+			cout << "\t" << mass[i][0] << "\t | \t" << mass[i][1] << "\t | \t" << mass[i][2] << endl;
+	}
+}
+
+int* ProverkaRobot(char** mass, char simvolPlayer)
+{
+	int* koordinat = new int[2];
+	int chet = 0;
+	int proverka = 3;
+	for (int i = 0; i < 3; i++) {		//Проверка строки
+		for (int j = 0; j < 3; j++)
+		{
+			if (mass[i][j] == simvolPlayer)
+				chet++;
+			if (chet == 2)
+			{
+				proverka = i;
+			}
+		}
+		chet = 0;
+	}
+
+	if (proverka != 3)
+	{
+		for (int j = 0; j < 3; j++)
+		{
+			if (mass[proverka][j] == '*')
+			{
+				koordinat[0] = proverka;
+				koordinat[1] = j;
+				return koordinat;
+			}
+		}
+	}
+
+	proverka = 3;
+
+
+	for (int i = 0; i < 3; i++) {		//Проверка столбцов
+
+		for (int j = 0; j < 3; j++)
+		{
+			if (mass[j][i] == simvolPlayer)
+				chet++;
+			if (chet == 2)
+			{
+				proverka = j;
+			}
+		}
+		chet = 0;
+	}
+
+	if (proverka != 3)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (mass[i][proverka] == '*')
+			{
+
+				koordinat[0] = i;
+				koordinat[1] = proverka;
+				return koordinat;
+			}
+		}
+	}
+	proverka = 0;
+	chet = 0;
+
+	for (int i = 0; i < 3; i++) {		//Проверка главной диагонали
+		if (mass[i][i] == simvolPlayer)
+			chet++;
+	}
+
+	if (chet == 2)
+	{
+		proverka = 1;
+	}
+
+	if (proverka == 1)
+	{
+		for (int i = 0; i < 3; i++) {
+
+			if (mass[i][i] == '*')
+			{
+				koordinat[0] = i;
+				koordinat[1] = i;
+				return koordinat;
+			}
+		}
+	}
+	chet = 0;
+	proverka = 0;
+
+	for (int i = 0; i < 3; i++) {		//Проверка побочной диагонали
+		if (mass[i][2 - i] == simvolPlayer)
+			chet++;
+	}
+
+	if (chet == 2)
+	{
+		proverka = 1;
+	}
+
+	if (proverka == 1)
+	{
+		for (int i = 0; i < 3; i++) {
+			if (mass[i][2 - i] == '*')
+			{
+				koordinat[0] = i;
+				koordinat[1] = 2 - i;
+				return koordinat;
+			}
+		}
+	}
+
+	chet = 0;
+	koordinat[0] = 5;
+	//koordinat[1] = 5;
+	return koordinat;
+}
+
+bool ProverkaWin(char** mass, char simvolPlayer)
+{
+
+	int chet = 0;
+	for (int i = 0; i < 3; i++) {		//Проверка строки
+		for (int j = 0; j < 3; j++)
+		{
+			if (mass[i][j] == simvolPlayer)
+				chet++;
+			if (chet == 3)
+				return false;
+		}
+		chet = 0;
+	}
+
+	for (int i = 0; i < 3; i++) {		//Проверка столбцов
+		for (int j = 0; j < 3; j++)
+		{
+			if (mass[j][i] == simvolPlayer)
+				chet++;
+			if (chet == 3)
+				return false;
+		}
+		chet = 0;
+	}
+
+
+	for (int i = 0; i < 3; i++) {		//Проверка главной диагонали
+		if (mass[i][i] == simvolPlayer)
+			chet++;
+		if (chet == 3)
+			return false;
+	}
+	chet = 0;
+
+	for (int i = 0; i < 3; i++) {		//Проверка побочной диагонали
+		for (int j = 0; j < 3; j++)
+		{
+			if (i + j == 2) {
+
+				if (mass[i][j] == simvolPlayer)
+					chet++;
+				if (chet == 3)
+					return false;
+			}
+		}
+
+	}
+	return true;
+}
+
+int main()
+{
+	setlocale(LC_ALL, "RU");
+	system("chcp 1251");
+	srand(time(NULL));
+H:cout << "выберите Х или О для игры: ";
+	char simvol;
+	cin >> simvol;
+	if (simvol != 'X' || 'O') {
+		cout << "неверный символ\n";
+		goto H;
+	}
+	char simvolRobot;
+	if (toupper(simvol) == 'X')
+		simvolRobot = 'O';
+	else
+		simvolRobot = 'X';
+
+	char** A = new char* [3];
+	A[0] = new char[3];
+	A[1] = new char[3];
+	A[2] = new char[3];
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
+			A[i][j] = '*';
+	Print(A);
+	bool proverka = true;
+	bool perecluchatel;
+	if (toupper(simvol) == 'X')
+		perecluchatel = true;
+	else
+		perecluchatel = false;
+
+	int schet = 0;
+	while (proverka)
+	{
+		if (perecluchatel)
+		{
+
+		H1:cout << "Введите координаты х (от 1 до 3 через пробел): ";
+			int one, two;
+			cin >> one >> two;
+			if (one > 3 || two > 3 || one < 1 || two < 1) {
+				cout << "Вы вышли за границу поля!\n";
+				goto H1;
+			}
+			else {
+				if (A[one - 1][two - 1] == '*') {
+					A[one - 1][two - 1] = toupper(simvol);
+				}
+				else
+				{
+					cout << "Там уже походили!\n";
+					goto H1;
+				}
+			}
+			proverka = ProverkaWin(A, simvol);
+			if (proverka)
+				perecluchatel = false;
+			system("CLS");
+			Print(A);
+		}
+		else
+		{
+
+			int* koordinat = new int[2];
+			koordinat = ProverkaRobot(A, simvol);
+			if (koordinat[0] == 5)
+			{
+				koordinat = ProverkaRobot(A, simvolRobot);
+				if (koordinat[0] == 5) {
+				H2:koordinat[0] = 0 + rand() % 2;
+					koordinat[1] = 0 + rand() % 2;
+					if (A[koordinat[0]][koordinat[1]] == '*')
+						A[koordinat[0]][koordinat[1]] = simvolRobot;
+					else
+						goto H2;
+				}
+				else
+					A[koordinat[0]][koordinat[1]] = simvolRobot;
+			}
+			else
+				A[koordinat[0]][koordinat[1]] = simvolRobot;
+			proverka = ProverkaWin(A, simvolRobot);
+			if (proverka)
+				perecluchatel = true;
+			system("CLS");
+			Print(A);
+		}
+		int schet1 = 0;
+		for (int i = 0; i < 3; i++) {		//Проверка строки
+			for (int j = 0; j < 3; j++)
+			{
+				if (A[i][j] == simvol || A[i][j] == simvolRobot)
+					schet1++;
+			}
+		}
+		if (schet1 == 9) {
+			schet = 9;
+			break;
+		}
+	}
+
+	if (schet == 9)
+		cout << "\nУ вас ничья!";
+	else
+	{
+		if (perecluchatel)
+			cout << "\nВы победили!";
+		else
+			cout << "\nПобедил робот!";
+	}
+
+}
