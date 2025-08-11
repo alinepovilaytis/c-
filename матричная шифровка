@@ -1,0 +1,101 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <stdio.h>
+using namespace std;
+
+int row = 3;
+int column = 4;
+int k = 0, k1 = 0;
+char str[100];
+char p_str[100];
+char matrix[3][4];
+
+void encrypt(const string& text, const string& filename) {
+    int l = text.length();
+    ofstream outfile(filename);
+
+    while (l >= 0) {
+        l -= 12;
+
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                matrix[i][j] = text[k];
+                k++;
+            }
+        }
+
+        for (int j = 0; j < column; j++) {
+            for (int i = 0; i < row; i++) {
+                outfile << matrix[i][j];
+                k++;
+            }
+        }
+        k = k1;
+    }
+    outfile.close();
+}
+
+void decrypt(const string& filename) {
+    ifstream infile(filename);
+    string encryptedText;
+    getline(infile, encryptedText);
+    infile.close();
+
+    int l = encryptedText.length();
+    k = 0;
+    k1 = 0;
+
+    while (l >= 0) {
+        l -= 12;
+
+        for (int j = 0; j < column; j++) {
+            for (int i = 0; i < row; i++) {
+                matrix[i][j] = encryptedText[k];
+                k++;
+            }
+        }
+
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                p_str[k] = matrix[i][j];
+                k++;
+            }
+        }
+
+        k = k1;
+    }
+
+    for (int i = 0; i < k; i++) {
+        cout << p_str[i];
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "RU");
+    system("chcp 1251");
+
+    int choice;
+    cout << "Выберите действие:\n";
+    cout << "1. Зашифровать текст\n";
+    cout << "2. Расшифровать текст\n";
+    cin >> choice;
+    cin.ignore(); // очистка буфера ввода
+
+    if (choice == 1) {
+        cout << "Введите строку: ";
+        cin.getline(str, 100);
+        string text(str);
+        encrypt(text, "decrypted_text.txt");
+        cout << "Текст зашифрован и сохранен в файл encrypted_text.txt\n";
+    }
+    else if (choice == 2) {
+        decrypt("encrypted_text.txt");
+        cout << "\nТекст расшифрован\n";
+    }
+    else {
+        cout << "Неверный выбор!\n";
+    }
+
+    return 0;
+}
